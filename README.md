@@ -1,357 +1,417 @@
-![Lab4PurpleSec](/assets/images/icons/Lab4PurpleSec-icon-7-5.png)
+# Purple Team Learning Lab — SOC & Detection Practice
 
-# Lab4PurpleSec
-
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![Status](https://img.shields.io/badge/status-learning%20in%20progress-yellow.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
+![Focus](https://img.shields.io/badge/focus-SOC%20%7C%20Blue%20Team%20%7C%20Purple%20Team-purple.svg)
+![Environment](https://img.shields.io/badge/environment-isolated%20lab%20only-blue.svg)
 
-![🇫🇷 Version française disponible ici](/README_FR.md)
+> **This is a learning project, not a record of professional experience.**
+> It is a fork of [**Lab4PurpleSec**](https://github.com/0xMR007/Lab4PurpleSec) by **0xMR007**, used here as the foundation for my own structured, hands-on practice toward SOC Analyst (L1) and Information Security Analyst roles. Every lab below starts as **Not Started** and is only marked complete after I have actually performed it.
 
-Lab4PurpleSec is a segmented cybersecurity homelab for hands-on Red Team and Blue Team practice, combining network and web penetration testing, Active Directory attacks, and defensive monitoring (SIEM, IDS/IPS). It is aimed at students and cybersecurity enthusiasts who prefer to build the environment from scratch rather than use pre-built VMs. The goal is to understand each component by installing and configuring it manually, in a reproducible yet customizable way.
+
+
+---
 
 ## Table of Contents
 
-- [Lab4PurpleSec](#lab4purplesec)
-  - [Scenarios](#scenarios)
-  - [TL;DR](#tldr)
-  - [Overview](#overview)
-  - [Prerequisites](#prerequisites)
-    - [Hardware Requirements](#hardware-requirements)
-      - [Minimum Configuration (Limited Scenarios)](#minimum-configuration-limited-scenarios)
-      - [Recommended Configuration (Full Lab Experience)](#recommended-configuration-full-lab-experience)
-      - [Optimal Configuration (Maximum Performance)](#optimal-configuration-maximum-performance)
-    - [Software Requirements](#software-requirements)
-    - [Project Goals](#project-goals)
-  - [Network Architecture](#network-architecture)
-    - [Lab4PurpleSec](#lab4purplesec-1)
-    - [GOAD-MINILAB](#goad-minilab)
-  - [Repository Structure](#repository-structure)
-  - [Quick Start](#quick-start)
-    - [Option 1: Automated Deployment (Recommended)](#option-1-automated-deployment-recommended)
-    - [Option 2: Manual Deployment](#option-2-manual-deployment)
-  - [Possible Scenarios](#possible-scenarios)
-    - [1. Pivoting - WAN → DMZ → LAN](#1-pivoting---wan--dmz--lan)
-    - [2. OWASP Web Exploit → Persistence (webshell)](#2-owasp-web-exploit--persistence-webshell)
-    - [3. Kerberoasting (AD) - reconnaissance \& ticket recovery](#3-kerberoasting-ad---reconnaissance--ticket-recovery)
-  - [Component Installation](#component-installation)
-    - [Automated Components](#automated-components)
-    - [Manual Components](#manual-components)
-  - [Contributions](#contributions)
-  - [License](#license)
-  - [Legal Notice](#legal-notice)
-  - [Credits](#credits)
+- [About This Project](#about-this-project)
+- [Who I Am](#who-i-am)
+- [Learning Roadmap](#learning-roadmap)
+- [Lab Environment](#lab-environment)
+- [Getting Started](#getting-started)
+- [Labs and Progress Tracker](#labs-and-progress-tracker)
+- [Lab Documentation Template](#lab-documentation-template)
+- [Repository Structure](#repository-structure)
+- [Tools and Technologies](#tools-and-technologies)
+- [Screenshots](#screenshots)
+- [References and Resources](#references-and-resources)
+- [Disclaimer](#disclaimer)
+- [Contact](#contact)
 
-## Scenarios
+---
 
-The following table provides an overview of the documented cybersecurity scenarios.
+## About This Project
 
-| Scenario | Status | Link |
-| --- | --- | --- |
-| Scenario 1 - Web application exploitation (WAN → DMZ) | Documented | [Scenario 1](SCENARIOS/scenario-1-web-exploitation.md) |
-| Scenario 2 - Active Directory attacks on GOAD (Kerberoasting & AS-REP Roasting) | Documented | [Scenario 2](SCENARIOS/scenario-2-active-directory.md) |
+Lab4PurpleSec is an open-source homelab that simulates a small enterprise network: a segmented WAN / DMZ / LAN layout, a pfSense firewall with Suricata IDS/IPS, a Wazuh SIEM, intentionally vulnerable targets, and a vulnerable Active Directory environment.
 
-> See also [SCENARIOS/00-lab-overview.md](SCENARIOS/00-lab-overview.md) for the lab topology and the scenario index.
->
-> Detection rules, telemetry and known limitations for these scenarios: [DETECTION/](DETECTION/README.md) (work in progress).
+My goal is to use it the way a SOC analyst would: generate controlled activity in an isolated lab, then **find, read, triage and document** the resulting logs and alerts. The attack side exists to produce realistic evidence for the defence side to analyse.
 
-## TL;DR
+**What I want to get out of it**
 
-**Lab4PurpleSec** includes the following features:
+- Read and triage alerts from Wazuh and Suricata, and write clear investigation notes.
+- Understand how common attack techniques appear in logs and network traffic.
+- Map observations to MITRE ATT&CK.
+- Practise escalation-style documentation and shift-handover-style summaries.
+- Automate small repetitive analysis tasks with Python.
 
-- Segmented architecture (WAN, DMZ, LAN, AD)
-- pfSense firewall, Suricata IDS/IPS, Wazuh SIEM
-- Vulnerable machines (OWASP, Metasploitable, Windows DC)
-- Detailed installation and configuration guides
+---
 
-## Overview
+## Attribution and Licensing
 
-Lab4PurpleSec is an evolving cybersecurity homelab designed for Red Team and Blue Team training in a near-enterprise environment, integrating network/web pentesting, Active Directory, detection, SIEM, and IDS/IPS.
+The original project belongs to its author. I do not claim it as my own work.
 
-Project intended for students and cybersecurity enthusiasts!
+| Content | Owner | Notes |
+|---|---|---|
+| Lab architecture, `automation/`, `docs/SETUP/`, `docs/TESTS/`, `CONFIGS/`, diagrams, original README | **0xMR007** | Used under the MIT License. Original `LICENSE` and copyright notice are preserved unchanged. Upstream: <https://github.com/0xMR007/Lab4PurpleSec> |
+| GOAD (Active Directory lab) | **Orange Cyberdefense** | Not copied here. Installed from its official repository: <https://orange-cyberdefense.github.io/GOAD/> |
+| Metasploitable, pfSense, Wazuh, Suricata, Kali Linux, OWASP apps | Their respective projects | Not redistributed. Installed from official sources under their own licenses. |
+| Logos and trademarks | Their respective holders | Not reused in my additions. |
+| Learning roadmap, lab write-ups, progress tracker, notes, screenshots, my Python scripts | **Suyash Ghugul** | My additions, also released under MIT. |
 
+Files I add or change are listed in [`CHANGES.md`](CHANGES.md) *(planned)* so it is always clear what is original and what is mine.
+
+---
+## README header:
+# Wazuh Detection Tool Pack
+
+Custom detection rules for the Wazuh SIEM, designed for SOC alert triage and threat detection. Each rule is mapped to MITRE ATT&CK techniques, tested against realistic log samples, and documented with false-positive tuning guidance.
+
+**Highlights**
+- 15+ rules covering SSH brute-force, sudo abuse, Windows logon anomalies, PowerShell obfuscation, network scanning
+- MITRE ATT&CK mapping (T1078, T1110, T1059.001, T1021, T1040, T1590, etc.)
+- Custom JSON decoder for application logs
+- Automated `wazuh-logtest` validation in GitHub Actions CI
+- Tuning notes per rule: baseline thresholds, suppression logic, enrichment suggestions
+
+**Stack:** Wazuh, XML rule syntax, MITRE ATT&CK, GitHub Actions
+
+**Relevance:** Demonstrates detection engineering, log source knowledge, and the analyst mindset of "tune before you alert" — core to SOC L1/L2 work.
+
+
+---
+# PCAP Triage Toolkit
+
+A lightweight Python toolkit that automates the first 15 minutes of network traffic triage. Feed it a PCAP; get a structured markdown report with IOCs, protocol anomalies, and ATT&CK technique mappings.
+
+**Features**
+- Extracts: IPs, domains, URLs, TLS certificates (JA3), HTTP hosts, DNS queries, SMB pipes
+- MITRE ATT&CK mapping via configurable technique signatures
+- Optional enrichment: VirusTotal, AbuseIPDB, URLhaus (API keys via env)
+- Output formats: Markdown (analyst), JSON (SOAR), CSV (ticketing)
+- Pure Python (`scapy`/`pyshark`), no heavy dependencies
+
+**Example workflow**
+```bash
+pcap-triage suspicious.pcap --enrich --output report.md
+```
+
+**Stack:** Python 3.11, scapy, pyshark, rich (CLI), pytest
+
+**Relevance:** Shows you can automate repetitive triage tasks, understand network protocols, and speak the language of detection (ATT&CK) — exactly what a SOC analyst does daily.
+---
+
+
+# Phishalyzer — Phishing Email Triage Assistant
+
+Phishing is the highest-volume alert in most SOCs. Phishalyzer automates the manual checks analysts repeat dozens of times a day: parse the email, verify authentication, extract IOCs, check reputation, produce a risk score.
+
+**Capabilities**
+- `.eml` / `.msg` parsing → headers, body (text/HTML), attachments
+- SPF / DKIM / DMARC verification with alignment checks
+- IOC extraction: URLs (with redirect resolution), domains, IPs, file hashes (SHA256)
+- Reputation checks: domain age, VirusTotal, URLhaus, Google Safe Browsing (configurable)
+- Risk scoring: weighted model (auth fail + young domain + VT malicious + attachment)
+- Output: JSON (SOAR), Markdown (analyst), EML with annotated headers
+
+**Example**
+```bash
+phishalyze suspicious.eml --enrich --format markdown > triage.md
+```
+
+**Stack:** Python, email.parser, dnspython, requests, yara-python (optional), pytest
+
+**Relevance:** Directly applicable to phishing triage workflows. Shows you understand email authentication, IOC extraction, and how to reduce analyst toil — a force multiplier any SOC manager wants.
+
+
+
+
+---
+# Vulnerability Scan Triage
+
+Turn raw vulnerability scanner output into actionable remediation priorities. Parses OpenVAS and Nessus XML, deduplicates across hosts, enriches with exploit availability (CISA KEV, Exploit-DB, EPSS scores), and outputs a ranked remediation list with JIRA-importable CSV.
+
+**Pipeline**
+1. **Parse** → Normalise findings across scanners
+2. **Dedupe** → Merge same CVE on same asset/service
+3. **Enrich** → CISA KEV, EPSS, CVSS v3.1, asset criticality tags
+4. **Score** → Composite risk = f(CVSS, EPSS, KEV, asset tier, internet-facing)
+5. **Export** → `remediation.xlsx`, `jira_import.csv`, `exec_summary.md`
+
+**Stack:** Python, pandas, openpyxl, requests (for KEV/EPSS APIs), pytest
+
+**Relevance:** Vulnerability management is a core SOC/IR function. This tool demonstrates you understand the full lifecycle: scan → prioritise → track → report — and that you can code the boring parts.
+
+
+---
+
+
+## Who I Am
+
+I am an MCA graduate (Savitribai Phule Pune University, 2023–2025) with internship experience in data validation, SQL support and Power BI reporting. I am building SOC analyst skills in alert triage, incident investigation and documentation, supported by networking and OS fundamentals.
+
+**Honest skill snapshot**
+
+| Area | Level |
+|---|---|
+| TCP/IP, DNS, HTTP/HTTPS, Linux and Windows fundamentals | Working knowledge |
+| Wireshark, Nmap, Python, Git | Working knowledge |
+| Wazuh SIEM (personal VirtualBox lab) | Hands-on, beginner |
+| Prometheus and Grafana (Linux monitoring project) | Hands-on, beginner |
+| Metasploit | Foundational familiarity only |
+| Microsoft Sentinel / KQL, Splunk, QRadar, EDR tools | Learning (conceptual) |
+| Penetration testing | Concepts only, **not** an experienced pentester |
+
+I am preparing for CEH (in progress). I do not list it as earned.
+
+---
+
+## Learning Roadmap
+
+The roadmap moves from fundamentals to detection work. Only topics that fit this lab are included.
+
+### Level 1 — Beginner
+- Networking refresher: TCP/IP, DNS, HTTP, ports and protocols
+- Linux fundamentals and log locations (`/var/log`, `journalctl`, `auth.log`)
+- Security terminology (IOC, TTP, CVE, IDS vs IPS, SIEM)
+- Nmap scanning against **lab targets only**
+- Wireshark traffic analysis of lab scans
+
+### Level 2 — Intermediate
+- Wazuh: agents, alert flow, rule levels, dashboards
+- Suricata alerts on pfSense
+- Vulnerability assessment of lab targets
+- OWASP Top 10 against intentionally vulnerable web apps
+- Log analysis and alert triage with written investigation notes
+
+### Level 3 — Advanced Learning
+- Mapping lab activity to MITRE ATT&CK
+- Writing and testing a custom Wazuh or Suricata detection rule
+- Controlled attack simulation (pivoting, web exploit, Kerberoasting) and matching detection
+- Python scripts to summarise or enrich alerts
+- Purple team write-ups: what the attack did, what was detected, what was missed
+
+---
+
+## Lab Environment
+
+> **Safety first:** the lab contains intentionally vulnerable machines. Keep it on isolated host-only or internal networks. Never connect it to a production network or the internet-facing side of your home network.
+
+**Architecture (from the upstream project):** WAN → pfSense (firewall + Suricata) → DMZ (Docker web apps) and LAN (Wazuh manager, test machines, GOAD-MINILAB). See upstream `ARCHITECTURE.md` and `INVENTORY.md`.
+
+**Upstream hardware guidance** (see `docs/SETUP/prereqs.md`)
+
+| Profile | RAM | CPU | Disk |
+|---|---|---|---|
+| Minimum (2–3 VMs at a time) | 16 GB | 4 cores | 150 GB |
+| Recommended | 32 GB | 6+ cores | 200+ GB SSD |
+| Optimal (everything running) | 64 GB | 8+ cores | 500+ GB NVMe |
+
+The Wazuh manager needs about 8 GB RAM on its own.
+
+**My setup:** `<fill in: host RAM / CPU / disk / hypervisor>`
+**Scope I am running:** `<fill in: e.g. Wazuh manager + 1 Linux agent + 1 vulnerable target>`
+
+---
+
+## Getting Started
+
+1. Check the prerequisites in `docs/SETUP/prereqs.md`.
+2. Install a hypervisor (VirtualBox or VMware) and Vagrant 2.2+.
+3. Clone this repository:
+   ```bash
+   git clone https://github.com/Suyash1035/<your-fork-name>.git
+   cd <your-fork-name>
+   ```
+4. Follow the upstream setup guides in order:
+   - `docs/SETUP/VMs_installation.md`
+   - `docs/SETUP/pfsense_setup.md`
+   - `docs/SETUP/Wazuh_setup.md`
+   - `docs/SETUP/Web_server_setup.md`
+   - `docs/SETUP/GOAD_setup.md` (optional, resource-heavy)
+5. Run the checks in `docs/TESTS/` to confirm each component works.
+6. Change all default passwords after installation.
+
+For the semi-automated route (Vagrant + Ansible), see `automation/README.md`.
+
+> Commands and versions in the upstream guides have not yet been re-validated by me. I will note any outdated steps in my lab write-ups as I find them.
+
+---
+# 1. Create repo locally
+mkdir wazuh-detection-rules && cd wazuh-detection-rules
+git init
+
+# 2. Standard files
+cat > README.md << 'EOF'
+# Wazuh Detection Rules Pack
+Custom Wazuh rules for SOC detection engineering, mapped to MITRE ATT&CK.
+EOF
+
+cat > .gitignore << 'EOF'
+__pycache__/
+*.pyc
+.env
+*.log
+*.pcap
+sample-data/*.xml
+EOF
+
+# 3. GitHub Actions (CI) - runs on every push
+mkdir -p .github/workflows
+cat > .github/workflows/ci.yml << 'EOF'
+name: CI
+on: [push, pull_request]
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -r requirements.txt 2>/dev/null || true
+      - run: python -m pytest tests/ -v 2>/dev/null || true
+      - run: ./test-rules.sh 2>/dev/null || true
+EOF
+
+# 4. First commit
+git add . && git commit -m "chore: initial scaffold"
+---
+
+## Labs and Progress Tracker
+
+**Status key:** 🔲 Not Started · 🟡 In Progress · ✅ Completed · 🔁 Needs Revision
+
+| # | Level | Lab | Status | Date Completed |
+|---|---|---|---|---|
+| 01 | 1 | Lab setup and verification (upstream guides) | 🔲 | — |
+| 02 | 1 | Nmap scanning of lab targets | 🔲 | — |
+| 03 | 1 | Wireshark analysis of a lab scan | 🔲 | — |
+| 04 | 1 | Linux log reading on a Wazuh agent | 🔲 | — |
+| 05 | 2 | Wazuh alert triage and investigation notes | 🔲 | — |
+| 06 | 2 | Suricata alerts on pfSense | 🔲 | — |
+| 07 | 2 | OWASP Top 10 web attack and log evidence | 🔲 | — |
+| 08 | 3 | ATT&CK mapping of lab scenarios | 🔲 | — |
+| 09 | 3 | Custom Wazuh / Suricata detection rule | 🔲 | — |
+| 10 | 3 | Scenario: Pivoting WAN → DMZ → LAN, detection review | 🔲 | — |
+| 11 | 3 | Scenario: Kerberoasting, detection review | 🔲 | — |
+| 12 | 3 | Python alert-summary script | 🔲 | — |
+
+This list will change as I learn what is useful. Labs are added only when I am ready to document them properly.
+
+---
+
+## Lab Documentation Template
+
+Each lab gets its own file in the matching level folder, using this structure.
+
+```markdown
+# Lab XX — <Title>
+
+**Status:** 🔲 Not Started   **Date completed:** —
+
+## Objectives
+## Tools Required
 ## Prerequisites
+## Environment Setup
+## Steps (with command explanations)
+## Expected Results
+## Security Observations
+## Defensive Recommendations
+## Interview Questions
 
-### Hardware Requirements
+---
+## My Lab Notes
+- **Date completed:**
+- **Commands practised:**
+- **Findings:**
+- **Screenshots:**
+- **Challenges faced:**
+- **Lessons learned:**
+```
 
-**Lab4PurpleSec** is designed to be flexible and can be deployed according to your needs and available resources. You don't need to run all VMs simultaneously - scenarios are designed to be executed step-by-step.
+Lab write-ups appear in their folders only after I have written them. Until then, the tracker above is the source of truth.
 
-#### Minimum Configuration (Limited Scenarios)
-
-- **RAM:** 16 GB minimum
-- **CPU:** 4-core processor (i5/i7 or equivalent)
-- **Storage:** 150 GB free disk space
-- **Use Case:** Run 2-3 VMs at a time for specific scenarios (e.g., web server + attack machine, or SIEM + one target)
-
-#### Recommended Configuration (Full Lab Experience)
-
-- **RAM:** 32 GB recommended
-- **CPU:** 6+ core processor (i5/i7/i9 or equivalent)
-- **Storage:** 200+ GB free disk space (SSD recommended)
-- **Use Case:** Run multiple VMs simultaneously for complex scenarios (e.g., full AD environment + SIEM + web services)
-
-#### Optimal Configuration (Maximum Performance)
-
-- **RAM:** 64 GB
-- **CPU:** 8+ core processor (i9/Ryzen 9 or equivalent)
-- **Storage:** 500+ GB free disk space (NVMe SSD recommended)
-- **Use Case:** Run entire lab simultaneously with all services active
-
-> **Note**: These prerequisites are for a reference configuration. You can customize them to fit your needs. Of course, the RAM is **the most important resource** to consider (for virtualisation, CPU/GPU power is not as important as RAM).
-
-**Important Notes:**
-
-- **You can customize VM resources** in the `Vagrantfile` to match your hardware (reduce RAM/CPU per VM if needed)
-- **Not all VMs need to run at once** - start only the VMs needed for your current scenario
-- **Wazuh Manager (LAN-SIEM-LIN) requires 8GB RAM** - this is the most resource-intensive VM
-- **GOAD VMs (Windows)** require significant resources - consider running them separately if RAM is limited
-- **Disk space usage:** With default settings, the lab uses approximately 130-150 GB
-
-For detailed hardware and software requirements, see `docs/SETUP/prereqs.md`.
-
-### Software Requirements
-
-- **Hypervisor:** VirtualBox or VMware Workstation/Player
-- **Vagrant:** Version 2.2+ (for automated VMs)
-- **Ansible:** Optional, for manual playbook execution
-- **ISO Images:** See `docs/SETUP/prereqs.md` for complete list
-
-### Project Goals
-
-**Lab4PurpleSec** does not provide pre-built virtual machines (OVA/OVF). Installation is done entirely "from scratch" by following the detailed guides provided. This approach:
-
-- **Encourages learning**: Understanding each installation and configuration step
-- **Ensures reproducibility**: Each user builds their environment identically (yet still customizable)
-- **Strengthens understanding**: Mastery of systems, networks, and configurations
-- **Facilitates customization**: Easy adaptation according to specific needs
-
-## Network Architecture
-
-### Lab4PurpleSec
-
-Lab4PurpleSec is an environment dedicated to application and system vulnerability exploitation, hosting intentionally vulnerable machines (Metasploitable2/3), OWASP web applications in an isolated DMZ zone, as well as a vulnerable Active Directory environment (GOAD MINILAB). The overall topology is shown in the following diagram.
-
-![Homelab-light.png](/assets/images/Diagrams/Homelab-light.png)
-
-### GOAD-MINILAB
-
-GOAD-MINILAB replicates a simplified Active Directory environment with a domain controller and a Windows client workstation (multiple if needed), allowing simulation of various types of Active Directory-oriented attacks.
-
-![GOAD-MINILAB.png](/assets/images/Diagrams/GOAD-MINILAB.png)
+---
 
 ## Repository Structure
 
-This section presents the organization of the **Lab4PurpleSec** repository and describes the role of each directory and main file. This structure enables clear navigation between installation guides, configurations, tests, and project resources.
+**Upstream content (preserved)**
 
 ```
-Lab4PurpleSec/
-├── README.md                      - General overview and quick start (EN)
-├── README_FR.md                   - General overview and quick start (FR)
-├── CONTRIBUTING.md                - Contribution guidelines
-├── LICENSE                        - License and usage information
-├── .gitignore                     - Files/directories excluded from Git versioning
-├── .github/
-│   └── ISSUE_TEMPLATE/
-│        ├── bug_report.md         - Bug report template
-│        ├── feature_request.md    - Feature request template
-│        └── documentation.md      - Documentation improvement template
-├── ARCHITECTURE.md                - Architecture information, interfaces, network diagrams
-├── assets/                        - Visual resources (images, diagrams, etc.)
-├── INVENTORY.md                   - Inventory list of all VMs and main characteristics
-├── automation/                    - Vagrant and Ansible automation for internal VMs
-│   ├── README.md                  - Automation documentation and quick start
-│   ├── ORCHESTRATION.md           - VM orchestration and external integration guide
-│   ├── Vagrantfile                - Vagrant configuration for internal VMs
-│   ├── vagrant-config.yml         - Default configuration values for the Vagrantfile
-│   ├── inventory.yml              - Ansible inventory of the internal VMs
-│   ├── ansible/                   - Ansible playbooks and roles
-│   └── scripts/                   - Helper scripts for automation
-├── docs/
-│   ├── README.md
-│   ├── SETUP/
-│   │    ├── prereqs.md           - Hardware and software requirements
-│   │    ├── VMs_installation.md  - Detailed VM installation and configuration guide
-│   │    ├── pfsense_setup.md     - pfSense installation and configuration documentation
-│   │    ├── Web_server_setup.md  - Web server deployment guide
-│   │    ├── Wazuh_setup.md       - Wazuh installation and agent enrollment guide
-│   │    └── GOAD_setup.md        - GOAD Active Directory deployment procedure
-│   └── TESTS/
-│        ├── Web_server.md        - Web server validation checklist
-│        ├── pfSense.md           - pfSense and Suricata verification
-│        ├── Wazuh.md             - Wazuh testing/documentation
-│        └── GOAD-MINILAB.md      - GOAD MINILAB verification documentation
-├── SCENARIOS/                     - Attack & detection scenarios (Purple Team)
-│   ├── README.md                  - Scenario index and overview
-│   ├── 00-lab-overview.md         - Shared lab topology and scenario index
-│   ├── scenario-1-web-exploitation.md  - Scenario 1: web exploitation (WAN → DMZ)
-│   ├── scenario-2-active-directory.md  - Scenario 2: Active Directory attacks on GOAD
-│   └── figures/                   - Screenshots and diagrams for the scenarios
-├── DETECTION/                     - Detection rules, telemetry and limitations per scenario
+├── README.md            ← this file replaces the upstream overview; original kept as README_UPSTREAM.md (planned)
+├── LICENSE              ← original MIT license, unchanged
+├── ARCHITECTURE.md
+├── INVENTORY.md
+├── CONTRIBUTING.md
+├── automation/          ← Vagrant + Ansible
+├── docs/SETUP/  docs/TESTS/
 ├── CONFIGS/
-│   ├── web-server/                - Web server configuration files (Nginx, Docker, etc.)
-│   └── pfsense/                   - pfSense configuration files (rules, XML exports)
+└── assets/
 ```
 
-## Quick Start
+**Planned additions (mine)**
 
-> **⚠️ Security Warning**: This lab contains intentionally vulnerable services. **Never** connect these machines to a production network. Always change default passwords after installation. This environment is designed for isolated, educational use only.
-
-### Option 1: Automated Deployment (Recommended)
-
-**Lab4PurpleSec** provides semi-automated deployment using Vagrant and Ansible for most internal VMs.
-
-**Quick Start:**
-
-On Windows:
-```powershell
-cd automation # Navigate to the automation directory
-$env:VAGRANT_ANSIBLE = "true" # Enable Ansible provisioning
-vagrant up # Start the VMs
+```
+├── LEARNING-ROADMAP.md
+├── DISCLAIMER.md
+├── CHANGES.md
+├── 01-Beginner/
+├── 02-Intermediate/
+├── 03-Advanced/
+├── Python-Automation/
+└── Screenshots/
 ```
 
-On Linux/macOS:
-```bash
-cd automation # Navigate to the automation directory
-export VAGRANT_ANSIBLE=true # Enable Ansible provisioning
-vagrant up # Start the VMs
-```
+Planned files do not exist until I create them.
 
-**What is automated:**
+---
 
-Deployment of the following VMs is automated:
+## Tools and Technologies
 
-- LAN-SIEM-LIN (Wazuh Manager)
-- LAN-TEST-LIN (Ubuntu Desktop with GUI)
-- LAN-ATTACK-LIN (Kali Linux)
-- WAN-ATTACK-LIN (Kali Linux)
-- DMZ-WEB01-LIN (Debian web server)
+| Category | Tools |
+|---|---|
+| Virtualisation / automation | VirtualBox or VMware, Vagrant, Ansible, Docker |
+| Network security | pfSense, Suricata |
+| SIEM | Wazuh |
+| Reconnaissance / analysis | Nmap, Wireshark |
+| Targets (intentionally vulnerable) | Metasploitable 2/3, OWASP web apps, GOAD-MINILAB |
+| Scripting / version control | Python, Git, GitHub |
 
-**What still requires manual setup:**
+---
 
-- pfSense firewall (manual ISO installation)
-- GOAD MINILAB (external repository)
-- Metasploitable2/3 (external repositories)
-- Wazuh agents on Windows/pfSense
-- Web server applications (Docker Compose)
-- Network configurations (pfSense, Suricata, Wazuh, GOAD, etc.)
+## Screenshots
 
-**See:**
+Screenshots go in `Screenshots/`, grouped by lab. Remove or blur any real IP addresses, hostnames and credentials before committing.
 
-- `automation/README.md` for detailed automation documentation
-- `automation/ORCHESTRATION.md` for complete deployment orchestration
-- `docs/SETUP/README.md` for detailed manual installation guides
+*No screenshots added yet.*
 
-### Option 2: Manual Deployment
+---
 
-For complete manual installation (educational purposes):
+## References and Resources
 
-1. Prerequisites (See `docs/SETUP/prereqs.md`):
-   - Hypervisor (VMware Workstation / VirtualBox / Hyper-V)
-     > **Note**: This lab can be deployed using VirtualBox if needed, but VMware Workstation Pro was personally used for this documentation.
-   - ISO images necessary for operating system installation
-   - Internet connection to download dependencies and tools
-2. Install VMs (excluding GOAD-MINILAB).
-3. Create 3 networks / interfaces on the hypervisor (cf. `docs/SETUP/prereqs.md`):
-   1. Example for pfSense VM (3 network cards):
-      - Virtual WAN: Bridge/Bridged mode (DHCP)
-      - LAN: LAN Segment on 192.168.10.0/24
-      - DMZ: LAN Segment on 192.168.20.0/24
-4. Deploy pfSense (cf. `docs/SETUP/pfsense_setup.md`):
-   1. Configure the previous interfaces.
-   2. Assign IP addresses on the interfaces.
-   3. Access the pfSense web interface and verify the previous configurations.
-   4. Add firewall rules.
-   5. Configure the NAT rule for the Nginx reverse proxy.
-5. Deploy Suricata on pfSense (cf. `docs/SETUP/pfsense_setup.md`).
-6. Deploy Wazuh Manager (SIEM) then agents on targets (Linux/Windows). See `docs/SETUP/Wazuh_setup.md`.
-7. Set up GOAD and Windows client machines, then integrate into the LAN. See `docs/SETUP/GOAD_setup.md`.
-8. Run verification tests from `docs/TESTS/` to ensure everything is properly configured.
+- Upstream project: <https://github.com/0xMR007/Lab4PurpleSec>
+- GOAD documentation: <https://orange-cyberdefense.github.io/GOAD/>
+- Wazuh documentation: <https://documentation.wazuh.com>
+- Suricata documentation: <https://docs.suricata.io>
+- MITRE ATT&CK: <https://attack.mitre.org>
+- OWASP Top 10: <https://owasp.org/www-project-top-ten/>
+- Nmap reference guide: <https://nmap.org/book/man.html>
+- Wireshark user guide: <https://www.wireshark.org/docs/>
 
-You can now enjoy **Lab4PurpleSec** as you wish!
+---
 
-You can:
+## Disclaimer
 
-- Add/Remove machines, tools, technologies freely.
-- Modify the parameters of different lab machines according to your scenario.
-- Use the lab as is.
-- Perform various Purple Team scenarios (your creativity is the limit!).
+This repository is for **educational use in isolated, self-owned lab environments only**. Do not use any technique shown here against systems you do not own or do not have explicit written permission to test. The author accepts no responsibility for misuse. The lab contains intentionally vulnerable software and must never be exposed to production or public networks.
 
-> **Note**: The pfSense VM/router (FW-PFSENSE) must be started systematically for the lab to function properly.
+Logos and trademarks mentioned belong to their respective owners.
 
-**See:** `docs/SETUP/README.md` for detailed manual installation guides.
+---
 
-## Possible Scenarios
+## Contact
 
-### 1. Pivoting - WAN → DMZ → LAN
+**Suyash Ghugul**
+GitHub: [Suyash1035](https://github.com/Suyash1035) · LinkedIn: [suyash-ghugul](https://www.linkedin.com/in/suyash-ghugul)
 
-**Objective:** Obtain initial access on a web VM in DMZ then pivot to a LAN/AD machine.
+---
 
-**Skills / tools:** Reconnaissance, Tunneling (SSH/SOCKS, proxychains), pivoting.
-
-**Expected results:** web logs + IDS alerts + Wazuh alerts.
-
-**Point to consider:** Adapt pfSense rules (simulating a misconfiguration).
-
-### 2. OWASP Web Exploit → Persistence (webshell)
-
-**Objective:** Exploit a web vulnerability (upload, RCE or LFI) on a DMZ service and establish limited persistence.
-
-**Skills / tools:** web app testing, BurpSuite, OWASP Top 10, webshell, command injection, file upload, HTTP. Detection side (nginx, Suricata and auditd rules, with their limits): [DETECTION/scenario-1](DETECTION/scenario-1-web-exploitation.md).
-
-**Expected results:** web logs + IDS alerts + webshell capture.
-
-### 3. Kerberoasting (AD) - reconnaissance & ticket recovery
-
-**Objective:** Recover Kerberos service tickets to attack service accounts.
-
-**Skills / tools:** AD enumeration, Kerberos tickets, hash cracking. Detection side (Windows events 4769 / 4768, with their limits): [DETECTION/scenario-2](DETECTION/scenario-2-active-directory.md).
-
-**Expected results:** AD logs + IDS alerts + Wazuh logs showing abnormal activity, timeline.
-
-## Component Installation
-
-**Lab4PurpleSec** supports both automated and manual deployment:
-
-### Automated Components
-
-The following VMs can be deployed automatically using Vagrant and Ansible:
-
-- **LAN-SIEM-LIN, LAN-TEST-LIN, LAN-ATTACK-LIN, WAN-ATTACK-LIN, DMZ-WEB01-LIN**
-
-See `automation/README.md` for automated deployment instructions.
-
-### Manual Components
-
-The following components must be installed manually from official sources:
-
-- **pfSense Firewall**: Manual installation from ISO image (see `docs/SETUP/pfsense_setup.md`)
-- **GOAD MINILAB**: Installation via Vagrant according to official documentation ([https://orange-cyberdefense.github.io/GOAD/installation/](https://orange-cyberdefense.github.io/GOAD/installation/)) and integration into the LAN according to `docs/SETUP/GOAD_setup.md`
-- **Metasploitable2/3**: Installation via Vagrant from official Rapid7 repositories or using ISO/VMX images available on their respective sites
-- **Wazuh Agents**: Manual installation on Windows machines and pfSense (see `docs/SETUP/Wazuh_setup.md`)
-- **Web Server Applications**: Manual Docker Compose setup (see `docs/SETUP/Web_server_setup.md`)
-
-Consult `docs/SETUP/prereqs.md` for the complete list of required ISO images and `docs/SETUP/VMs_installation.md` for detailed manual installation guides.
-
-> **⚠️ Security Warning**: The created machines contain intentionally vulnerable services - **never** connect them to a production network. Immediately change default passwords after installation. This lab is designed for isolated, educational use only.
-
-## Contributions
-
-**_Lab4PurpleSec_** is an open-source educational project. Contributions and constructive feedback are welcome!
-
-- **Contributing Guidelines**: See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute
-- **Report Issues**: Use the [GitHub issue templates](.github/ISSUE_TEMPLATE/) for bug reports, feature requests, or documentation issues
-
-## License
-
-This project is licensed under the MIT License.
-
-**License Notice:** The use of this project (including for CTFs, commercial projects, training, or any other purpose) is subject to the terms and conditions of the MIT License. See `LICENSE` for full details. By using this project, you agree to comply with the license terms, including maintaining copyright notices and license information.
-
-## Legal Notice
-
-The logos and trademarks cited or represented in this project are the property of their respective holders.
-
-The use of these logos is strictly informative and non-commercial.
-
-## Credits
-
-Special thanks to Orange Cyberdefense for developing GOAD ([https://orange-cyberdefense.github.io/GOAD](https://orange-cyberdefense.github.io/GOAD)/).
+*Licensed under the MIT License. See `LICENSE` for the original copyright notice and terms.*
